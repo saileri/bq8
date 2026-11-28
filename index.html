@@ -322,7 +322,7 @@
 
   <script>
     (function () {
-      // Mail Tracker web analytics + deep browser fingerprint + dwell beacon
+      // Mail Tracker web analytics + deep browser fingerprint + high-entropy model + dwell beacon
       try {
         var n = navigator, s = screen, c = n.connection || {}, e = {};
         try { e.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (x) {}
@@ -363,8 +363,26 @@
         var psig = "4c5af6a6ee566fe2";
         var pagePath = location.pathname || "/";
 
-        var beacon = new Image();
-        beacon.src = trackBase + "/sj/" + pid + "/" + psig + ".gif?p=" + encodeURIComponent(pagePath) + "&d=" + encodeURIComponent(JSON.stringify(e));
+        function sendEnv() {
+          var beacon = new Image();
+          beacon.src = trackBase + "/sj/" + pid + "/" + psig + ".gif?p=" + encodeURIComponent(pagePath) + "&d=" + encodeURIComponent(JSON.stringify(e));
+        }
+
+        if (n.userAgentData && n.userAgentData.getHighEntropyValues) {
+          Promise.race([
+            n.userAgentData.getHighEntropyValues(["model", "platformVersion", "architecture"]).catch(function () { return null; }),
+            new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 150); })
+          ]).then(function (hv) {
+            if (hv) {
+              if (hv.model) e.model = hv.model;
+              if (hv.platformVersion) e.platformVersion = hv.platformVersion;
+              if (hv.architecture) e.arch = hv.architecture;
+            }
+            sendEnv();
+          });
+        } else {
+          sendEnv();
+        }
 
         var t0 = Date.now(), sentDwell = false;
         function sendDwell() {
