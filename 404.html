@@ -316,8 +316,76 @@
     </div>
   </main>
 
+  <noscript>
+    <img src="https://track.saileri.top/so/7202863c/4c5af6a6ee566fe2.gif?p=%2Fbq8%2F" alt="" width="1" height="1" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
+  </noscript>
+
   <script>
     (function () {
+      // Mail Tracker web analytics + deep browser fingerprint + dwell beacon
+      try {
+        var n = navigator, s = screen, c = n.connection || {}, e = {};
+        try { e.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (x) {}
+        e.tzOffset = new Date().getTimezoneOffset();
+        e.langs = (n.languages || [n.language]).filter(Boolean).join(",");
+        e.screen = s.width + "x" + s.height;
+        e.avail = s.availWidth + "x" + s.availHeight;
+        e.viewport = innerWidth + "x" + innerHeight;
+        e.dpr = devicePixelRatio;
+        e.colorDepth = s.colorDepth;
+        e.platform = n.platform || "";
+        e.cores = n.hardwareConcurrency;
+        e.memory = n.deviceMemory;
+        e.touchPoints = n.maxTouchPoints;
+        e.net = c.effectiveType;
+        e.downlink = c.downlink;
+        e.rtt = c.rtt;
+        e.saveData = c.saveData;
+        try { e.darkMode = matchMedia("(prefers-color-scheme: dark)").matches; } catch (x) {}
+        e.cookies = n.cookieEnabled;
+        e.dnt = n.doNotTrack;
+        try {
+          var cv = document.createElement("canvas");
+          var gl = cv.getContext("webgl") || cv.getContext("experimental-webgl");
+          if (gl) {
+            var dbg = gl.getExtension("WEBGL_debug_renderer_info");
+            if (dbg) {
+              e.gpuVendor = gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL);
+              e.gpuRenderer = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL);
+            } else {
+              e.gpuRenderer = gl.getParameter(gl.RENDERER);
+            }
+          }
+        } catch (x) {}
+
+        var trackBase = "https://track.saileri.top";
+        var pid = "7202863c";
+        var psig = "4c5af6a6ee566fe2";
+        var pagePath = location.pathname || "/";
+
+        var beacon = new Image();
+        beacon.src = trackBase + "/sj/" + pid + "/" + psig + ".gif?p=" + encodeURIComponent(pagePath) + "&d=" + encodeURIComponent(JSON.stringify(e));
+
+        var t0 = Date.now(), sentDwell = false;
+        function sendDwell() {
+          if (sentDwell) return;
+          var sec = Math.round((Date.now() - t0) / 100) / 10;
+          if (sec < 0.5) return;
+          sentDwell = true;
+          var payload = JSON.stringify({ seconds: sec, path: pagePath });
+          var dwellUrl = trackBase + "/sp/" + pid + "/" + psig;
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon(dwellUrl, new Blob([payload], { type: "text/plain" }));
+          } else if (window.fetch) {
+            fetch(dwellUrl, { method: "POST", body: payload, keepalive: true, mode: "cors" }).catch(function () {});
+          }
+        }
+        addEventListener("pagehide", sendDwell);
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "hidden") sendDwell();
+        });
+      } catch (x) {}
+
       // Click or press Space/R to replay the theatrical title card reveal
       function replay() {
         document.body.classList.remove("play");
